@@ -6,6 +6,19 @@ A support system gets requests in many languages: *"my alarm didn't go off"*, *"
 *"मेरा अलार्म सेट करो"*. Each has to be routed to the right intent, and a wrong route costs more than a
 slow one. So for every request the model either **routes** it or **abstains** and hands it to a human.
 
+```text
+$ python -m src.evaluate        # every table below, from the committed logits, in seconds
+Test accuracy (%)
+run               train%    en    de    fr    es    hi    ar    ja    zh    sw    ta   mean
+full_en_s0        18.41%  88.1  69.7  81.1  79.1  75.4  58.6  75.1  77.1  24.1  39.3   66.8
+lora8_en_s0        0.14%  87.1  68.7  79.5  76.7  74.9  59.1  74.6  77.3  23.8  47.9   67.0
+lora8_multi_s0     0.14%  83.9  78.5  81.4  81.2  79.0  70.0  82.1  81.2  58.7  73.3   76.9
+...
+Paired gaps in mean accuracy (points, 95% CI)
+lora8_en_s0 - full_en_s0            +0.2  [-0.2, +0.6]
+lora8_multi_s0 - full_multi_s0      -3.0  [-3.4, -2.6]
+```
+
 This repo measures three things on that problem:
 
 1. **Parameter-efficient fine-tuning.** How close does LoRA get to full fine-tuning? LoRA is written
@@ -102,6 +115,13 @@ right from wrong. Low-resource languages need training data, not a threshold.
   multilingual data.
 - **Why Swahili is weakest is untested.** How much Swahili the encoder saw in pretraining is not checked here.
 - **One LoRA configuration** (r = 8 on query/value). No rank or target-module sweep.
+
+### Tested on
+
+| | |
+|---|---|
+| Training | Apple M2, 8 GB, PyTorch 2.14.0 on MPS, transformers 5.17.0 |
+| Evaluation | numpy 2.4.6 and scipy 1.17.1 only; `python -m src.evaluate` needs no GPU and no model download |
 
 ## Reproduce
 
